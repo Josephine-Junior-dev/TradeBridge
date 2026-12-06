@@ -13,7 +13,7 @@ Deno.serve(async req=>{
   const {data:{user},error}=await sb.auth.getUser();
   if(error||!user)return reply({error:"Invalid session"},401);
   const body=await req.json().catch(()=>({}));
-  const action=body.action;
+  const action=body.action;\n  if(action==="checkout"&&Deno.env.get("STRIPE_BILLING_ENABLED")!=="true")return reply({error:"Paid checkout is temporarily disabled while product entitlements and launch compliance are being completed."},503);
   const stripe=async(path:string,params:Record<string,string>)=>{
    const form=new URLSearchParams(params);
    const res=await fetch("https://api.stripe.com/v1/"+path,{method:"POST",headers:{Authorization:"Bearer "+secret,"Content-Type":"application/x-www-form-urlencoded"},body:form});
