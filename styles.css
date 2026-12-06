@@ -210,3 +210,22 @@ footer{border-color:#26394f;color:#8298ae}
 .billing-panel p{color:#9bb0c5}
 .toast{background:#142d43;border:1px solid #34516b;color:#f2f8ff}
 @media(max-width:760px){.sidebar{background:#07111f;box-shadow:16px 0 40px #0008}.welcome-row{background:radial-gradient(ellipse at 90% 10%,#174c5b 0%,transparent 40%),linear-gradient(120deg,#10243b,#172047)}}
+
+/* Functional workspace tables and developer documentation */
+.page-stack{display:grid;gap:14px;grid-column:1/-1}
+.portfolio-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}
+.portfolio-metrics>div{background:#0b1b2d;border:1px solid #263e56;border-radius:9px;padding:13px}
+.portfolio-metrics small,.portfolio-metrics strong{display:block}
+.portfolio-metrics small{font-size:9px;color:#91a6bc;margin-bottom:7px}
+.portfolio-metrics strong{font:800 18px Manrope;color:#eff7ff;overflow-wrap:anywhere}
+.table-scroll{width:100%;overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;min-width:520px;text-align:left}
+th,td{padding:11px 10px;border-bottom:1px solid #263e56;font-size:10px;color:#c5d5e5;white-space:nowrap}
+th{color:#7ee9cb;font-size:9px;text-transform:uppercase;letter-spacing:.7px}
+.doc-list{display:grid;gap:10px;margin:18px 0}
+.doc-list>div{display:grid;gap:6px;padding:13px;background:#0b1b2d;border:1px solid #263e56;border-radius:9px}
+.doc-list b{font:700 12px Manrope;color:#eff7ff}
+.doc-list code{font-size:10px;color:#63e7c1;overflow-wrap:anywhere}
+.doc-list small{font-size:10px;line-height:1.6;color:#9bb0c5}
+.api-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;padding:14px;border-radius:9px;background:#06101c;border:1px solid #263e56;color:#8af0cf;font-size:10px;line-height:1.6;margin-top:16px}
+@media(max-width:560px){.portfolio-metrics{grid-template-columns:1fr}.portfolio-metrics strong{font-size:16px}}
