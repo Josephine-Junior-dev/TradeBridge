@@ -15,7 +15,23 @@ $("#auth-modal").addEventListener("click",e=>{if(e.target.id==="auth-modal")$("#
 let authMode="signin";
 $("#auth-switch").addEventListener("click",()=>{authMode=authMode==="signin"?"signup":"signin";$("#auth-title").textContent=authMode==="signin"?"Welcome back":"Create your account";$("#auth-submit").textContent=authMode==="signin"?"Sign in →":"Create account →";$("#auth-switch-text").textContent=authMode==="signin"?"New to TradeBridge?":"Already registered?";$("#auth-switch").textContent=authMode==="signin"?"Create account":"Sign in";$("#auth-message").textContent=""});
 $("#auth-form").addEventListener("submit",async e=>{e.preventDefault();const msg=$("#auth-message");if(!client){msg.textContent="Supabase is not configured. Add your existing Garage project URL and publishable/anon key in config.js.";return}$("#auth-submit").disabled=true;msg.textContent="Please wait…";try{const result=authMode==="signin"?await client.auth.signInWithPassword({email:$("#auth-email").value.trim(),password:$("#auth-password").value}):await client.auth.signUp({email:$("#auth-email").value.trim(),password:$("#auth-password").value});if(result.error)throw result.error;if(authMode==="signup"&&!result.data.session){msg.style.color="#0b9b73";msg.textContent="Account created. Check your email if confirmation is enabled."}else{$("#auth-modal").hidden=true;toast(authMode==="signin"?"Signed in":"Account created")}}catch(err){msg.style.color="#d65c68";msg.textContent=err.message||"Authentication failed"}finally{$("#auth-submit").disabled=false}});
-function renderMarkets(assets,asOf,note){marketAssets=assets||[];const cards=marketAssets.map(a=>{const price=a.price==null?"Unavailable":new Intl.NumberFormat("en-US",{style:"currency",currency:a.currency||"USD",maximumFractionDigits:a.price<1?6:2}).format(a.price);const change=Number(a.change_24h||0);return '<article class="market-card"><span>'+a.name+' <small>'+a.symbol+' / '+(a.currency||"USD")+'</small></span><strong>'+price+'</strong><em class="'+(change>=0?"up":"down")+'">'+(a.change_24h==null?"—":(change>=0?"+":"")+change.toFixed(2)+"%")+'</em><small>'+a.source+'</small></article>'}).join("");$("#market-cards").innerHTML=cards||'<div class="panel">No market data returned yet.</div>';$("#market-caption").textContent="Provider: CoinGecko"+(marketAssets.some(a=>a.asset_class==="equity")?" · Alpha Vantage":"")+" · Updated "+new Date(asOf||Date.now()).toLocaleString()+(note?" · "+note:"");setStatus("#market-status","LIVE PROVIDER DATA")}
+function renderMarkets(assets,asOf,note){
+ marketAssets=assets||[];
+ const order=["BTC","ETH","SOL","AAPL","MSFT","NVDA"];
+ marketAssets.sort((a,b)=>order.indexOf(a.symbol)-order.indexOf(b.symbol));
+ const cards=marketAssets.map(a=>{
+  const price=a.price==null?"Unavailable":new Intl.NumberFormat("en-US",{style:"currency",currency:a.currency||"USD",maximumFractionDigits:a.price<1?6:2}).format(a.price);
+  const hasChange=a.change_24h!==null&&a.change_24h!==undefined&&!Number.isNaN(Number(a.change_24h));
+  const change=Number(a.change_24h||0);
+  const status=a.asset_class==="equity"?"END-OF-DAY QUOTE":"PROVIDER QUOTE";
+  return '<article class="market-card"><span>'+a.name+' <small>'+a.symbol+' / '+(a.currency||"USD")+'</small></span><strong>'+price+'</strong><div class="asset-meta"><span class="asset-change '+(change>=0?"up":"down")+'">'+(hasChange?(change>=0?"+":"")+change.toFixed(2)+"%":"Change unavailable")+'</span><span class="asset-tag">'+status+'</span></div><div class="asset-meta"><span>'+a.source+'</span><span>'+(a.asset_class==="equity"?"US EQUITY":"CRYPTO")+'</span></div></article>';
+ }).join("");
+ $("#market-cards").innerHTML=cards||'<div class="panel">No market data returned yet.</div>';
+ const crypto=marketAssets.find(a=>a.symbol==="BTC");
+ if(crypto&&crypto.price!=null)$("#chart-summary strong").textContent=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(crypto.price)+" BTC";
+ $("#market-caption").textContent="Sources: CoinGecko"+(marketAssets.some(a=>a.asset_class==="equity")?" · Alpha Vantage":"")+" · Retrieved "+new Date(asOf||Date.now()).toLocaleString()+(note?" · "+note:"");
+ setStatus("#market-status","PROVIDER DATA CONNECTED");
+}
 let marketTimer=null,marketLoading=false;
 async function loadMarkets(){
  if(!client||!user||marketLoading)return;
