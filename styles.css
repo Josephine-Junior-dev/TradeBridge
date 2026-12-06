@@ -110,3 +110,103 @@
 .pricing-note b{font:700 12px Manrope}
 @media(min-width:761px){.dashboard-grid:has(.pricing-card){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.pricing-card{min-height:0}.billing-panel{align-items:flex-start;flex-direction:column}.billing-panel .btn{width:100%}}
+
+
+/* TradeBridge crypto-market visual refresh — midnight navy, electric mint and aurora */
+:root{
+ --navy:#07111f;--ink:#eaf2ff;--muted:#8fa2b8;--line:#26364b;--bg:#081321;
+ --green:#21e6a2;--red:#ff5470;--red-dark:#e83e62;
+ --shadow:0 16px 42px rgba(0,0,0,.22);
+ --tb-cyan:#45d7ff;--tb-violet:#9b8cff;--tb-lime:#c4ff5c;
+}
+body{background:#081321;color:#eaf2ff}
+.sidebar{background:linear-gradient(180deg,#07111f 0%,#0b192b 100%);border-right:1px solid #1d3047;color:#c7d5e7}
+.brand-mark{background:linear-gradient(135deg,#21e6a2,#45d7ff);color:#061522;box-shadow:0 0 22px #21e6a233}
+.brand-light{color:#8da6bc}.brand small{color:#68839d}
+.workspace-label{color:#66829d}
+.nav-item{color:#9bb0c6}
+.nav-item:hover,.nav-item.active{background:linear-gradient(90deg,#14334a,#10253a);color:#fff}
+.nav-item.active{box-shadow:inset 3px 0 #21e6a2}
+.side-user{border-color:#20364e}.avatar{background:#173c50;color:#75f0c8}
+.side-user b{color:#eaf2ff}.side-user small,.sidebar-bottom{color:#829bb2}
+.auth-small{border-color:#36516b;color:#dce9f5}
+.main{background:#081321}
+.topbar{background:#0c1a2b;border-color:#20334a}
+.crumb{color:#8198b0}.crumb b{color:#eaf2ff}
+.icon-btn,.profile-btn{background:#102238;border-color:#2a4058;color:#dbe9f6}
+.market-status{color:#9bb2c7}
+.status-dot,.market-status i{background:#21e6a2;box-shadow:0 0 10px #21e6a277}
+.content{color:#eaf2ff}
+.welcome-row{background:radial-gradient(ellipse at 85% 15%,#174c5b 0%,transparent 37%),linear-gradient(120deg,#10243b 0%,#101b36 55%,#172047 100%);border:1px solid #294b62;box-shadow:0 18px 50px #02091466}
+.welcome-row:after{border-color:#3b7180;box-shadow:0 0 0 28px #ffffff08,0 0 0 56px #ffffff05}
+.eyebrow{color:#69e9c1}
+h1{color:#f3f8ff}h1 span{background:linear-gradient(90deg,#21e6a2,#45d7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subhead{color:#a7bbd0}
+.btn-primary{background:linear-gradient(105deg,#18d99b,#35c9d9);color:#061a22;box-shadow:0 7px 22px #21e6a233}
+.btn-primary:hover{background:linear-gradient(105deg,#39f0b4,#64dded);color:#061a22}
+.btn-outline{background:#12263d;border-color:#36516b;color:#dce9f5}
+.notice{background:#102d32;border-color:#20534f}
+.notice-icon,.notice b{color:#62edc0}.notice p{color:#a2c8bd}.notice-close{color:#91b9b0}
+.section-heading h2,.panel h2{color:#edf5ff}
+.section-heading p,.panel-head p{color:#91a6bc}
+.text-link{color:#54e6bb}
+.market-card,.panel,.feature-card,.roadmap-stage{background:linear-gradient(145deg,#112238,#0e1c30);border:1px solid #263d56;box-shadow:0 12px 32px #02091455;color:#eaf2ff}
+.market-card{overflow:hidden}
+.market-card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#21e6a2,#45d7ff,#9b8cff);opacity:.8}
+.market-card>span{color:#d9e7f6}.market-card small{color:#819ab3}
+.market-card strong{color:#f4f8ff}
+.market-card .asset-tag{background:#1a3047;color:#9bb3ca}
+.market-card .asset-meta{color:#91a7bd}
+.market-card:hover{border-color:#3c7990;box-shadow:0 16px 36px #21e6a21c}
+.market-loading{background:#102238;border-color:#34516b;color:#d8e7f5}
+.market-loading small{color:#91a6bc}
+.loader{border-color:#29445d;border-top-color:#21e6a2}
+.up{color:#21e6a2!important}.down{color:#ff6680!important}
+.sparkline{color:#21e6a2}
+.pill{background:#18354b;color:#7debd0}
+.chart-wrap{background:repeating-linear-gradient(to bottom,transparent 0,transparent 37px,#263b52 38px)}
+.chart-y,.chart-x{color:#829bb4}
+.chart-summary strong{color:#f3f8ff}
+.chart-disclaimer{color:#829bb4}
+.quick-link{background:transparent;border-color:#263b52}
+.quick-link b{color:#e5f0fc}.quick-link small{color:#8fa6bd}.quick-link strong{color:#8fa6bd}
+.quick-icon,.feature-icon{background:linear-gradient(135deg,#153d43,#173b58);color:#58e8c1;border:1px solid #28606a}
+.feature-card h3{color:#eaf2ff}.feature-card p{color:#9bb0c5}
+footer{border-color:#26394f;color:#8298ae}
+.modal{background:#102238;color:#eaf2ff;border:1px solid #34506b}
+.modal h2{color:#f3f8ff}.modal-sub,.auth-switch,.fine-print{color:#9bb0c5}
+.modal label{color:#c8d8e8}
+.modal input,.ai-form input,.paper-form input,.paper-form select{background:#0a192a;border-color:#344c66;color:#edf5ff;outline-color:#21e6a2}
+.modal-close{color:#9bb0c5}
+.auth-switch button{color:#55e5bc}
+.auth-message{color:#ff7188}
+.ai-disclaimer{background:#102f34;border-color:#24575a;color:#a3d2c8}
+.ai-bubble.assistant{background:#1a3047;color:#dce9f6}
+.ai-bubble.user{background:#123e3c;color:#9ff5d8}
+.ai-status{color:#9bb0c5}
+.paper-form label{color:#b6c9dc}
+.chart-wrap svg path[stroke="#18b88a"]{stroke:#21e6a2}
+.chart-wrap svg path[fill="url(#area)"]{fill:#21e6a222}
+.roadmap-intro{background:linear-gradient(120deg,#11243a,#17223d);border-color:#2c455f}
+.roadmap-kicker,.stage-number{color:#59e8bd}
+.roadmap-intro h2,.roadmap-stage h2{color:#eff6ff}
+.roadmap-intro p,.stage-lead{color:#a1b5c9}
+.roadmap-legend{color:#a1b5c9}
+.legend-active{background:#21e6a2}
+.roadmap-stage.active-stage{border-color:#267d70;box-shadow:0 12px 32px #21e6a214}
+.stage-features>div{background:#0b1b2d;border-color:#263e56}
+.stage-features b{color:#e5f0fc}.stage-features small{color:#9bb0c5}
+.stage-foot{border-color:#263e56;color:#9bb0c5}
+.status-building{background:#153b3b;color:#69edc5}
+.status-planned{background:#1c3046;color:#a8bbcf}
+.roadmap-safety{background:#2b202c;border-color:#563345}
+.roadmap-safety h2{color:#f5e9ef}.roadmap-safety p{color:#d0b7c1}
+.safety-mark{background:#ff5470;color:#fff}
+.pricing-card p,.pricing-note p{color:#a1b5c9}
+.pricing-card ul{color:#c2d2e2}
+.pricing-featured{border-color:#2c9b84;box-shadow:0 12px 34px #21e6a21a}
+.pricing-note{background:#14283d;border-color:#30475f}
+.pricing-note b{color:#eaf2ff}
+.billing-panel p{color:#9bb0c5}
+.toast{background:#142d43;border:1px solid #34516b;color:#f2f8ff}
+@media(max-width:760px){.sidebar{background:#07111f;box-shadow:16px 0 40px #0008}.welcome-row{background:radial-gradient(ellipse at 90% 10%,#174c5b 0%,transparent 40%),linear-gradient(120deg,#10243b,#172047)}}
