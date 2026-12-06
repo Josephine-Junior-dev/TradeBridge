@@ -100,7 +100,89 @@ function renderRoadmap(){
  $("#paper-panel").style.display="none";
  $(".dashboard-grid").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function navigate(page){if(!titles[page])return;$("#page-title").textContent=titles[page];$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="overview"){location.reload();return}if(page!=="roadmap"){$("#market-cards").style.display="";$$(".section-heading").forEach(el=>el.style.display="");$("#ai-panel").style.display="";$("#paper-panel").style.display="";$(".feature-grid").style.display="";}if(page==="roadmap"){renderRoadmap();return}if(page==="pricing"){renderPricing();return}const d={markets:["Market explorer","Live cryptocurrency quotes, plus equities when a market-data key is configured.","Prices are supplied by external providers and may be delayed."],portfolio:["Paper portfolio","Practise trading using virtual cash only.","Orders are simulated; no real funds or assets are moved."],activity:["Activity","Your simulated trading and AI history are private to your account.","No live financial transactions are made."],developers:["Developer portal","Build financial products with authenticated server-side APIs.","Never expose provider credentials in browser code."],api:["API playground","Explore the TradeBridge API foundation.","Production developer keys and customer billing are not enabled yet."],learn:["Learn & safety","Learn market concepts, API basics and risk management.","TradeBridge AI is educational and does not provide personal investment advice."]}[page];$("#welcome-title").innerHTML=d[0]+"<br><span>TradeBridge.</span>";$(".subhead").textContent=d[1];$(".notice b").textContent="Sandbox and data notice";$(".notice p").textContent=d[2];$(".dashboard-grid").innerHTML='<section class="panel"><div class="panel-head"><div><h2>'+d[0]+'</h2><p>TradeBridge workspace</p></div><span class="pill">PREVIEW</span></div><p style="color:#748795;line-height:1.8;margin:25px 0 12px">'+d[2]+'</p><button class="btn btn-primary" data-go="overview">Return to overview →</button></section>';$(".feature-grid").style.display="none";if(page==="markets")loadMarkets();if(page==="portfolio")$("#paper-panel").scrollIntoView({behavior:"smooth",block:"center"});if(page==="developers"||page==="api")$("#ai-panel").scrollIntoView({behavior:"smooth",block:"center"});if(page==="activity")$("#ai-panel").scrollIntoView({behavior:"smooth",block:"center"})}
+
+async function loadPortfolioWorkspace(){
+ const box=$("#portfolio-data");if(!box)return;
+ if(!user||!client){box.innerHTML='<div class="panel"><h2>Sign in required</h2><p>Sign in to see your private paper portfolio and simulated orders.</p><button class="btn btn-primary" data-action="signin">Sign in</button></div>';return;}
+ box.innerHTML='<div class="panel"><div class="loader"></div><p>Loading your private practice portfolio…</p></div>';
+ try{
+  let {data:ps,error:pe}=await client.from("tb_paper_portfolios").select("id,name,starting_cash,currency").eq("user_id",user.id).order("created_at",{ascending:true}).limit(1);
+  if(pe)throw pe;
+  let p=ps?.[0];
+  if(!p){const made=await client.from("tb_paper_portfolios").insert({user_id:user.id,name:"Practice portfolio",starting_cash:100000,currency:"USD"}).select().single();if(made.error)throw made.error;p=made.data;}
+  const {data:orders,error:oe}=await client.from("tb_paper_orders").select("symbol,side,quantity,requested_price,created_at,status").eq("user_id",user.id).eq("portfolio_id",p.id).order("created_at",{ascending:false}).limit(100);
+  if(oe)throw oe;
+  let cash=Number(p.starting_cash),holdings={};
+  (orders||[]).slice().reverse().forEach(o=>{const qty=Number(o.quantity),price=Number(o.requested_price||0),sym=o.symbol;cash+=o.side==="buy"?-qty*price:qty*price;holdings[sym]=(holdings[sym]||0)+(o.side==="buy"?qty:-qty);});
+  const rows=Object.entries(holdings).filter(([,q])=>q>0.000000001).map(([s,q])=>'<tr><td>'+s+'</td><td>'+q.toFixed(8).replace(/0+$/,"").replace(/\.$/,"")+'</td></tr>').join("")||'<tr><td colspan="2">No holdings yet. Place a simulated buy order below.</td></tr>';
+  box.innerHTML='<section class="panel"><div class="panel-head"><div><h2>'+p.name+'</h2><p>Virtual account · simulated only</p></div><span class="pill">PAPER</span></div><div class="portfolio-metrics"><div><small>Starting virtual cash</small><strong>$'+Number(p.starting_cash).toLocaleString("en-US",{maximumFractionDigits:2})+'</strong></div><div><small>Estimated cash balance</small><strong>$'+cash.toLocaleString("en-US",{maximumFractionDigits:2})+'</strong></div><div><small>Recorded orders</small><strong>'+(orders||[]).length+'</strong></div></div><h3>Simulated holdings</h3><div class="table-scroll"><table><thead><tr><th>Asset</th><th>Quantity</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="ai-status">Values are based on recorded simulated order prices, not a live brokerage account.</p></section>';
+ }catch(e){box.innerHTML='<section class="panel"><h2>Portfolio could not load</h2><p>'+String(e.message||e)+'</p><p class="ai-status">Check that supabase/schema.sql has been run and RLS policies are active.</p></section>';}
+}
+async function loadActivityWorkspace(){
+ const box=$("#activity-data");if(!box)return;
+ if(!user||!client){box.innerHTML='<section class="panel"><h2>Sign in to view activity</h2><button class="btn btn-primary" data-action="signin">Sign in</button></section>';return;}
+ box.innerHTML='<section class="panel"><div class="loader"></div><p>Loading account activity…</p></section>';
+ try{
+  const {data,error}=await client.from("tb_paper_orders").select("symbol,side,quantity,requested_price,status,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);
+  if(error)throw error;
+  const rows=(data||[]).map(o=>'<tr><td>'+new Date(o.created_at).toLocaleString()+'</td><td>'+o.side.toUpperCase()+' '+o.symbol+'</td><td>'+Number(o.quantity).toFixed(6)+'</td><td>$'+(Number(o.quantity)*Number(o.requested_price||0)).toLocaleString("en-US",{maximumFractionDigits:2})+'</td><td><span class="pill">SIMULATED</span></td></tr>').join("")||'<tr><td colspan="5">No simulated orders recorded yet.</td></tr>';
+  box.innerHTML='<section class="panel"><div class="panel-head"><div><h2>Recent simulated orders</h2><p>Your private account activity</p></div><span class="pill">'+(data||[]).length+' RECORDS</span></div><div class="table-scroll"><table><thead><tr><th>Date</th><th>Order</th><th>Quantity</th><th>Indicative value</th><th>Type</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+ }catch(e){box.innerHTML='<section class="panel"><h2>Activity could not load</h2><p>'+String(e.message||e)+'</p><p class="ai-status">Check the paper trading database tables and access policies.</p></section>';}
+}
+function navigate(page){
+ if(!titles[page])return;
+ $("#page-title").textContent=titles[page];
+ $$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ if(page==="overview"){location.reload();return;}
+ $("#market-cards").style.display=page==="markets"?"":"none";
+ $$(".section-heading").forEach(el=>el.style.display=page==="markets"?"":"none");
+ $("#ai-panel").style.display=page==="learn"?"":"none";
+ $("#paper-panel").style.display=page==="portfolio"?"":"none";
+ $(".feature-grid").style.display="none";
+ if(page==="roadmap"){renderRoadmap();return;}
+ if(page==="pricing"){renderPricing();return;}
+ const pages={
+ markets:["Market explorer","Browse verified provider data. Prices appear only when the authenticated market-data service is connected.","External market prices can be delayed and are not trading instructions."],
+ portfolio:["Paper portfolio","Track your virtual cash, simulated holdings and practice orders.","Paper trading is simulation only. No real money or assets are involved."],
+ activity:["Account activity","Review your simulated orders and private workspace activity.","This history records practice activity only, not real transactions."],
+ developers:["Developer portal","Explore the TradeBridge API foundation and secure integration pattern.","Never place provider secrets or service-role keys in browser code."],
+ api:["API playground","Test the authenticated market-data service from your TradeBridge account.","API access is in sandbox preview; production keys and public API billing are not active."],
+ learn:["Learn & safety","Understand markets, risk, paper trading and financial APIs.","Educational information only; not personal investment advice."]
+ };
+ const d=pages[page];if(!d)return;
+ $("#welcome-title").innerHTML=d[0]+"<br><span>TradeBridge.</span>";
+ $(".subhead").textContent=d[1];
+ $(".notice b").textContent="Sandbox and data notice";
+ $(".notice p").textContent=d[2];
+ let html="";
+ if(page==="markets")html='<section class="panel"><h2>Supported market assets</h2><p>BTC, ETH and SOL crypto quotes are retrieved from CoinGecko when the market-data Edge Function is deployed. US stock quotes require an Alpha Vantage secret.</p><p class="ai-status" id="market-page-status">Market status is shown above the quote cards.</p><button class="btn btn-primary" data-action="refresh-markets">Refresh market data</button></section>';
+ if(page==="portfolio")html='<div id="portfolio-data" class="page-stack"></div><section class="panel"><h2>Place a practice order</h2><p>Use virtual funds only. Buy and sell orders are simulated and recorded in your account.</p><button class="btn btn-primary" data-action="paper-form">Open paper trading form ↓</button></section>';
+ if(page==="activity")html='<div id="activity-data" class="page-stack"></div>';
+ if(page==="developers")html='<section class="panel"><h2>Build with TradeBridge</h2><p>TradeBridge currently exposes authenticated Supabase Edge Functions for market data, educational AI and simulated paper orders.</p><div class="doc-list"><div><b>Market data</b><code>POST /functions/v1/market-data</code><small>Requires a signed-in user session. Returns provider-labelled BTC, ETH and SOL quotes.</small></div><div><b>AI assistant</b><code>POST /functions/v1/tradebridge-ai</code><small>Requires a signed-in user session and server-side GROQ_API_KEY.</small></div><div><b>Paper trading</b><code>POST /functions/v1/paper-trade</code><small>Simulates crypto orders using virtual cash. Never sends orders to an exchange.</small></div></div><p class="ai-status">No public customer API keys are issued in this preview. Do not share your Supabase service-role key.</p><button class="btn btn-outline" data-go="api">Open API playground →</button></section>';
+ if(page==="api")html='<section class="panel"><div class="panel-head"><div><h2>Authenticated API test</h2><p>Calls the deployed market-data Edge Function using your current signed-in session.</p></div><span class="pill">SANDBOX</span></div><button class="btn btn-primary" data-action="test-market-api" '+(!user?'disabled':'')+'>Test market-data API</button><pre id="api-output" class="api-output">No request sent yet.</pre><p class="ai-status">This is a private sandbox test, not a public API key playground. Sign in first.</p></section>';
+ if(page==="learn")html='<section class="panel"><h2>Learn the basics</h2><div class="doc-list"><div><b>Market data</b><small>A quote is a provider-reported price at a particular time. It may be delayed, incomplete or unavailable.</small></div><div><b>Risk management</b><small>Prices can move sharply. Diversification does not remove risk. Never invest money you cannot afford to lose.</small></div><div><b>Paper trading</b><small>Practice orders help explain order flow, but simulated results do not predict real trading outcomes.</small></div><div><b>API security</b><small>Keep secrets on trusted servers, use authentication, apply rate limits and isolate each customer's data.</small></div></div><button class="btn btn-primary" data-go="ai">Ask TradeBridge AI</button></section>';
+ $(".dashboard-grid").innerHTML=html;
+ if(page==="markets"){if(user)loadMarkets();else setStatus("#market-status","SIGN IN TO LOAD VERIFIED QUOTES");}
+ if(page==="portfolio"){loadPortfolioWorkspace();}
+ if(page==="activity"){loadActivityWorkspace();}
+ if(page==="api"&&!user){const o=$("#api-output");if(o)o.textContent="Please sign in to test the authenticated API.";}
+ $(".dashboard-grid").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-action]");if(!b)return;
+ const action=b.dataset.action;
+ if(action==="signin"){authOpen();return;}
+ if(action==="refresh-markets"){if(!user){authOpen();return;}await loadMarkets();toast("Market data refresh requested");return;}
+ if(action==="paper-form"){ $("#paper-panel").scrollIntoView({behavior:"smooth",block:"center"});return;}
+ if(action==="test-market-api"){
+  const out=$("#api-output");if(!user||!client){if(out)out.textContent="Sign in first.";authOpen();return;}
+  b.disabled=true;if(out)out.textContent="Calling market-data…";
+  try{const r=await client.functions.invoke("market-data");if(r.error)throw r.error;if(out)out.textContent=JSON.stringify(r.data,null,2);}
+  catch(err){if(out)out.textContent="API request failed: "+(err.message||err);}
+  finally{b.disabled=false;}
+ }
+});
+
 $$("[data-page]").forEach(b=>b.addEventListener("click",()=>{navigate(b.dataset.page);$("#sidebar").classList.remove("open")}));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)navigate(b.dataset.go)});
 document.addEventListener("click",e=>{const p=e.target.closest("[data-plan]");if(p&&p.closest(".pricing-card")&&p.dataset.plan!=="free")billingAction("checkout",p.dataset.plan)});
