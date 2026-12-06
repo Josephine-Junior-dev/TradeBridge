@@ -28,7 +28,7 @@ function renderMarkets(assets,asOf,note){
  }).join("");
  $("#market-cards").innerHTML=cards||'<div class="panel">No market data returned yet.</div>';
  const crypto=marketAssets.find(a=>a.symbol==="BTC");
- if(crypto&&crypto.price!=null)$("#chart-summary strong").textContent=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(crypto.price)+" BTC";
+ if(crypto&&crypto.price!=null)$(".chart-summary strong").textContent=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(crypto.price)+" BTC";
  $("#market-caption").textContent="Sources: CoinGecko"+(marketAssets.some(a=>a.asset_class==="equity")?" · Alpha Vantage":"")+" · Retrieved "+new Date(asOf||Date.now()).toLocaleString()+(note?" · "+note:"");
  setStatus("#market-status","PROVIDER DATA CONNECTED");
 }
