@@ -46,5 +46,6 @@ drop policy if exists tb_preferences_own on public.tb_user_preferences;
 create policy tb_preferences_own on public.tb_user_preferences for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 revoke all on public.tb_billing_events from anon, authenticated;
 grant select on public.tb_subscriptions to authenticated;
-grant select,insert on public.tb_support_tickets to authenticated;\ngrant select,insert,update on public.tb_user_preferences to authenticated;
+grant select,insert on public.tb_support_tickets to authenticated;
+grant select,insert,update on public.tb_user_preferences to authenticated;
 -- Subscription writes are server-only via the Stripe webhook using the service role.
