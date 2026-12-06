@@ -163,9 +163,9 @@ create policy tb_workspace_members_self_read on public.tb_workspace_members for 
 drop policy if exists tb_plans_public_read on public.tb_plans;
 create policy tb_plans_public_read on public.tb_plans for select to authenticated using(active=true);
 drop policy if exists tb_subscriptions_member_read on public.tb_subscriptions;
-create policy tb_subscriptions_member_read on public.tb_subscriptions for select to authenticated using(exists(select 1 from public.tb_workspace_members m where m.workspace_id=workspace_id and m.user_id=auth.uid()));
+create policy tb_subscriptions_member_read on public.tb_subscriptions for select to authenticated using(exists(select 1 from public.tb_workspace_members m where m.workspace_id=tb_subscriptions.workspace_id and m.user_id=auth.uid()));
 drop policy if exists tb_billing_events_member_read on public.tb_billing_events;
-create policy tb_billing_events_member_read on public.tb_billing_events for select to authenticated using(exists(select 1 from public.tb_workspace_members m where m.workspace_id=workspace_id and m.user_id=auth.uid()));
+create policy tb_billing_events_member_read on public.tb_billing_events for select to authenticated using(exists(select 1 from public.tb_workspace_members m where m.workspace_id=tb_billing_events.workspace_id and m.user_id=auth.uid()));
 
 drop policy if exists tb_watchlists_own on public.tb_watchlists;
 create policy tb_watchlists_own on public.tb_watchlists for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
