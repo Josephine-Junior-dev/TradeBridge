@@ -79,7 +79,6 @@ async function renderPricing(){
  <section class="panel pricing-note"><b>Before you subscribe</b><p>Paid subscriptions are for TradeBridge software features. Market data availability and redistribution depend on provider agreements. AI is educational, not personalised investment advice. Taxes may apply. You can manage cancellation through the billing portal after checkout.</p></section>`;
  $(".feature-grid").style.display="none";$("#market-cards").style.display="none";$(".section-heading").style.display="none";$("#ai-panel").style.display="none";$("#paper-panel").style.display="none";
  if(user){try{const {data,error}=await client.functions.invoke("billing",{body:{action:"status"}});if(error)throw error;const s=data?.subscription||{};$("#billing-status").textContent="Current plan: "+(s.plan||"free").toUpperCase()+" · "+(s.status||"free")+(s.current_period_end?" · Renews/ends "+new Date(s.current_period_end).toLocaleDateString():"");}catch(e){$("#billing-status").textContent="Billing status will appear after billing is configured."}}
- $(".dashboard-grid").querySelectorAll("[data-plan]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.plan!=="free")billingAction("checkout",b.dataset.plan)}));
  $("#billing-portal").addEventListener("click",()=>billingAction("portal"));
 }
 const titles={overview:"Overview",markets:"Markets",portfolio:"Portfolio",activity:"Activity",roadmap:"Product roadmap",pricing:"Pricing & billing",developers:"Developers",api:"API playground",learn:"Learn"};
