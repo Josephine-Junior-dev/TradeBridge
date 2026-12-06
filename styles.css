@@ -94,3 +94,19 @@
 .roadmap-safety h2{font:700 14px Manrope;margin:2px 0 6px}
 .roadmap-safety p{font-size:10px;line-height:1.7;color:#776b70;margin:0}
 @media(max-width:600px){.roadmap-intro,.roadmap-stage{padding:18px 16px}.roadmap-intro h2{font-size:19px}.stage-features{grid-template-columns:1fr}.stage-status{font-size:7px;padding:6px 8px}}
+
+/* SaaS pricing and billing workspace */
+.pricing-card{padding:24px;display:flex;flex-direction:column;min-height:340px}
+.pricing-card h2{font:800 22px Manrope;margin:18px 0 5px}
+.price{font:800 34px Manrope;letter-spacing:-1px;margin:10px 0}
+.price small{font:500 11px 'DM Sans';color:#82919b;letter-spacing:0}
+.pricing-card p,.pricing-note p{font-size:11px;color:#7c8b96;line-height:1.6}
+.pricing-card ul{padding-left:17px;color:#536a79;font-size:11px;line-height:2.1;flex:1}
+.pricing-card .btn{width:100%;margin-top:12px}
+.pricing-featured{border:1px solid #e7aab5;box-shadow:0 12px 32px rgba(200,16,46,.09)}
+.billing-panel{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:15px}
+.billing-panel p{font-size:11px;color:#7c8b96;margin:6px 0 0}
+.pricing-note{margin-top:14px;background:#fff8f8}
+.pricing-note b{font:700 12px Manrope}
+@media(min-width:761px){.dashboard-grid:has(.pricing-card){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.pricing-card{min-height:0}.billing-panel{align-items:flex-start;flex-direction:column}.billing-panel .btn{width:100%}}
