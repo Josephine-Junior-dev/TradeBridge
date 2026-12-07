@@ -233,3 +233,11 @@ th{color:#7ee9cb;font-size:9px;text-transform:uppercase;letter-spacing:.7px}
 .forgot-link{display:block;margin:10px 0 2px auto;padding:0;border:0;background:transparent;color:var(--accent,#18b88a);font:inherit;font-size:13px;font-weight:700;cursor:pointer}.forgot-link:disabled{opacity:.55;cursor:wait}
 
 .market-card .asset-updated{margin-top:8px;padding-top:7px;border-top:1px solid #263d56;color:#8fa8bd;font-size:8px;letter-spacing:.25px;line-height:1.4}
+
+/* Clickable developer API service cards */
+.doc-list>button.doc-card{width:100%;display:grid;gap:7px;text-align:left;padding:16px;background:linear-gradient(145deg,#10263d,#0b1b2d);border:1px solid #2b4963;border-radius:10px;color:#eaf2ff;cursor:pointer;font:inherit;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.doc-list>button.doc-card:hover,.doc-list>button.doc-card:focus-visible{transform:translateY(-2px);border-color:#21e6a2;box-shadow:0 10px 25px #21e6a21a;outline:none}
+.doc-list>button.doc-card b{font:800 13px Manrope;color:#f1f7ff}
+.doc-list>button.doc-card code{font-size:10px;color:#63e7c1;overflow-wrap:anywhere}
+.doc-list>button.doc-card small{font-size:10px;line-height:1.6;color:#9bb0c5}
+.doc-list>button.doc-card span{font-size:10px;font-weight:800;color:#5be7bd;justify-self:end}
