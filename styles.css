@@ -231,3 +231,5 @@ th{color:#7ee9cb;font-size:9px;text-transform:uppercase;letter-spacing:.7px}
 @media(max-width:560px){.portfolio-metrics{grid-template-columns:1fr}.portfolio-metrics strong{font-size:16px}}
 
 .forgot-link{display:block;margin:10px 0 2px auto;padding:0;border:0;background:transparent;color:var(--accent,#18b88a);font:inherit;font-size:13px;font-weight:700;cursor:pointer}.forgot-link:disabled{opacity:.55;cursor:wait}
+
+.market-card .asset-updated{margin-top:8px;padding-top:7px;border-top:1px solid #263d56;color:#8fa8bd;font-size:8px;letter-spacing:.25px;line-height:1.4}
