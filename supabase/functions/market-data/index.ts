@@ -11,18 +11,18 @@ Deno.serve(async(req)=>{
  if(error||!user)return json({error:"Invalid session"},401);
  const symbols=["bitcoin","ethereum","solana"];
  try{
-  const cg=await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin%2Cethereum%2Csolana&vs_currencies=usd&include_24hr_change=true");
+  const cg=await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin%2Cethereum%2Csolana&vs_currencies=usd&include_24hr_change=true&include_last_updated_at=true");
   if(!cg.ok)throw new Error("Crypto market provider temporarily unavailable");
   const coins=await cg.json();
   const assets=[
-   {symbol:"BTC",name:"Bitcoin",asset_class:"crypto",price:coins.bitcoin?.usd??null,change_24h:coins.bitcoin?.usd_24h_change??null,currency:"USD",source:"CoinGecko"},
-   {symbol:"ETH",name:"Ethereum",asset_class:"crypto",price:coins.ethereum?.usd??null,change_24h:coins.ethereum?.usd_24h_change??null,currency:"USD",source:"CoinGecko"},
-   {symbol:"SOL",name:"Solana",asset_class:"crypto",price:coins.solana?.usd??null,change_24h:coins.solana?.usd_24h_change??null,currency:"USD",source:"CoinGecko"}
+   {symbol:"BTC",name:"Bitcoin",asset_class:"crypto",price:coins.bitcoin?.usd??null,change_24h:coins.bitcoin?.usd_24h_change??null,currency:"USD",source:"CoinGecko",quote_updated_at:coins.bitcoin?.last_updated_at?new Date(coins.bitcoin.last_updated_at*1000).toISOString():null},
+   {symbol:"ETH",name:"Ethereum",asset_class:"crypto",price:coins.ethereum?.usd??null,change_24h:coins.ethereum?.usd_24h_change??null,currency:"USD",source:"CoinGecko",quote_updated_at:coins.ethereum?.last_updated_at?new Date(coins.ethereum.last_updated_at*1000).toISOString():null},
+   {symbol:"SOL",name:"Solana",asset_class:"crypto",price:coins.solana?.usd??null,change_24h:coins.solana?.usd_24h_change??null,currency:"USD",source:"CoinGecko",quote_updated_at:coins.solana?.last_updated_at?new Date(coins.solana.last_updated_at*1000).toISOString():null}
   ];
   const stockKey=Deno.env.get("ALPHAVANTAGE_API_KEY");
   if(stockKey){
    const stocks=await Promise.all(["AAPL","MSFT","NVDA"].map(async symbol=>{
-    try{const r=await fetch("https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol="+symbol+"&apikey="+stockKey);const j=await r.json();const q=j["Global Quote"]||{};return {symbol,name:symbol,asset_class:"equity",price:Number(q["05. price"])||null,change_24h:Number(String(q["10. change percent"]||"").replace("%",""))||null,currency:"USD",source:"Alpha Vantage"};}catch{return {symbol,name:symbol,asset_class:"equity",price:null,change_24h:null,currency:"USD",source:"Alpha Vantage"}}
+    try{const r=await fetch("https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol="+symbol+"&apikey="+stockKey);const j=await r.json();const q=j["Global Quote"]||{};return {symbol,name:symbol,asset_class:"equity",price:Number(q["05. price"])||null,change_24h:Number(String(q["10. change percent"]||"").replace("%",""))||null,currency:"USD",source:"Alpha Vantage",latest_trading_day:q["07. latest trading day"]||null};}catch{return {symbol,name:symbol,asset_class:"equity",price:null,change_24h:null,currency:"USD",source:"Alpha Vantage",latest_trading_day:null}}
    }));
    assets.push(...stocks);
   }
