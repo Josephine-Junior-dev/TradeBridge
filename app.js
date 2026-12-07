@@ -26,8 +26,9 @@ function renderMarkets(assets,asOf,note){
   const price=a.price==null?"Unavailable":new Intl.NumberFormat("en-US",{style:"currency",currency:a.currency||"USD",maximumFractionDigits:a.price<1?6:2}).format(a.price);
   const hasChange=a.change_24h!==null&&a.change_24h!==undefined&&!Number.isNaN(Number(a.change_24h));
   const change=Number(a.change_24h||0);
-  const status=a.asset_class==="equity"?"END-OF-DAY QUOTE":"PROVIDER QUOTE";
-  return '<article class="market-card"><span>'+a.name+' <small>'+a.symbol+' / '+(a.currency||"USD")+'</small></span><strong>'+price+'</strong><div class="asset-meta"><span class="asset-change '+(change>=0?"up":"down")+'">'+(hasChange?(change>=0?"+":"")+change.toFixed(2)+"%":"Change unavailable")+'</span><span class="asset-tag">'+status+'</span></div><div class="asset-meta"><span>'+a.source+'</span><span>'+(a.asset_class==="equity"?"US EQUITY":"CRYPTO")+'</span></div></article>';
+  const status=a.asset_class==="equity"?"END-OF-DAY":"PROVIDER QUOTE";
+  const updated=a.asset_class==="equity"?(a.latest_trading_day?"Trading day "+a.latest_trading_day:"Trading date unavailable"):(a.quote_updated_at?"Updated "+new Date(a.quote_updated_at).toLocaleString():"Provider timestamp unavailable");
+  return '<article class="market-card"><span>'+a.name+' <small>'+a.symbol+' / '+(a.currency||"USD") +'</small></span><strong>'+price+'</strong><div class="asset-meta"><span class="asset-change '+(change>=0?"up":"down")+'">'+(hasChange?(change>=0?"+":"")+change.toFixed(2)+"%":"Change unavailable")+'</span><span class="asset-tag">'+status+'</span></div><div class="asset-meta"><span>'+a.source+'</span><span>'+(a.asset_class==="equity"?"US EQUITY":"CRYPTO")+'</span></div><div class="asset-updated">'+updated+'</div></article>';
  }).join("");
  $("#market-cards").innerHTML=cards||'<div class="panel">No market data returned yet.</div>';
  const crypto=marketAssets.find(a=>a.symbol==="BTC");
