@@ -229,3 +229,5 @@ th{color:#7ee9cb;font-size:9px;text-transform:uppercase;letter-spacing:.7px}
 .doc-list small{font-size:10px;line-height:1.6;color:#9bb0c5}
 .api-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;padding:14px;border-radius:9px;background:#06101c;border:1px solid #263e56;color:#8af0cf;font-size:10px;line-height:1.6;margin-top:16px}
 @media(max-width:560px){.portfolio-metrics{grid-template-columns:1fr}.portfolio-metrics strong{font-size:16px}}
+
+.forgot-link{display:block;margin:10px 0 2px auto;padding:0;border:0;background:transparent;color:var(--accent,#18b88a);font:inherit;font-size:13px;font-weight:700;cursor:pointer}.forgot-link:disabled{opacity:.55;cursor:wait}
